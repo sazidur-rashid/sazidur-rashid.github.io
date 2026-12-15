@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering projects portfolio</title>
-<meta name="claude:search" content="A personal portfolio site showcasing hardware and systems engineering projects: a pipelined RISC-V processor, RP2350 embedded control and game builds, a robot sensor PCB, and Kubernetes microservice research. Visitors filter projects by area and read short write-ups. Each project card can carry a demo video. It has a dark theme, near-black with orange accents and an animated server rack in the header.">
+<meta name="claude:search" content="A personal portfolio site showcasing hardware and systems engineering projects: a pipelined RISC-V processor, RP2350 embedded control and game builds, a robot sensor PCB, and Kubernetes microservice research. Visitors filter projects by area and read short write-ups. Each project card can carry a demo video. It has a dark theme, near-black with orange accents an animated server rack in the header, and a faint circuit-grid background with orange signals travelling along it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,6 +14,7 @@
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:inherit}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin-inline:auto}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:14px}
@@ -66,6 +67,7 @@ footer .wrap{border-top:1px solid #2c2e33;padding-top:18px}
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <nav class="band"><div class="wrap"><b>Sazidur Rashid</b><ul><li><a href="#projects">Projects</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul></div></nav>
 
 <header class="band"><div class="wrap">
@@ -144,6 +146,21 @@ grid.innerHTML=P.map(p=>`<article class="card" data-a="${p.a}">${GL[p.g]}<div cl
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.textContent;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));grid.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide',a!='All'&&c.dataset.a!=a))});
 const S=[['Digital design','SystemVerilog, RISC-V ISA, pipelining and hazard handling, testbench verification'],['Embedded','RP2350 (dual-core), C, PID control, IMU sensor fusion, VGA and TFT output'],['Interfaces','SPI, PWM, ADC/DAC, GPIO expansion, LoRa, encoders'],['PCB design','Altium schematic capture and layout, Raspberry Pi integration'],['Systems','Kubernetes, microservice benchmarking, tail-latency and CPU-overhead analysis']];
 document.getElementById('rows').innerHTML=S.map(([a,b])=>`<div class="row"><b>${a}</b><span>${b}</span></div>`).join('');
+const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG=document.getElementById('bg'),bx=BG.getContext('2d'),GS=36;
+let bw=0,bh=0,pk=[];
+const fit=()=>{const d=Math.min(devicePixelRatio||1,2);bw=innerWidth;bh=innerHeight;BG.width=bw*d;BG.height=bh*d;bx.setTransform(d,0,0,d,0,0);
+ pk=Array.from({length:Math.round(bw*bh/38000)+6},()=>{const x=Math.floor(Math.random()*bw/GS)*GS,y=Math.floor(Math.random()*bh/GS)*GS,h=Math.random()<.5;return{x,y,dx:h?(Math.random()<.5?1:-1):0,dy:h?0:(Math.random()<.5?1:-1),t:[],sp:.6+Math.random()*.9}});draw()};
+const draw=()=>{bx.clearRect(0,0,bw,bh);bx.fillStyle='rgba(255,255,255,.07)';
+ for(let x=0;x<=bw;x+=GS)for(let y=0;y<=bh;y+=GS)bx.fillRect(x-1,y-1,2,2);
+ for(const p of pk){for(let i=1;i<p.t.length;i++){bx.strokeStyle=`rgba(255,79,0,${(i/p.t.length*.35).toFixed(3)})`;bx.lineWidth=1.5;bx.beginPath();bx.moveTo(p.t[i-1][0],p.t[i-1][1]);bx.lineTo(p.t[i][0],p.t[i][1]);bx.stroke()}
+  bx.fillStyle='rgba(255,79,0,.55)';bx.fillRect(p.x-1.5,p.y-1.5,3,3)}};
+const tick=()=>{for(const p of pk){p.x+=p.dx*p.sp;p.y+=p.dy*p.sp;p.t.push([p.x,p.y]);if(p.t.length>60)p.t.shift();
+  if(Math.abs(p.x%GS)<p.sp&&Math.abs(p.y%GS)<p.sp&&Math.random()<.25){p.x=Math.round(p.x/GS)*GS;p.y=Math.round(p.y/GS)*GS;if(p.dx){p.dy=Math.random()<.5?1:-1;p.dx=0}else{p.dx=Math.random()<.5?1:-1;p.dy=0}}
+  if(p.x<-GS||p.x>bw+GS||p.y<-GS||p.y>bh+GS){p.x=Math.floor(Math.random()*bw/GS)*GS;p.y=Math.floor(Math.random()*bh/GS)*GS;p.t=[]}}
+ draw();requestAnimationFrame(tick)};
+addEventListener('resize',fit);fit();
+if(!RM0)requestAnimationFrame(tick);
 const U=document.getElementById('units'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const r=(a,b)=>a+Math.random()*(b-a);
 const led=(x,y,c,on=true)=>`<circle class="${on?'led':''}" cx="${x}" cy="${y}" r="2.6" fill="${c}" style="--d:${r(.4,2.6).toFixed(2)}s;--dl:-${r(0,3).toFixed(2)}s"/>`;
