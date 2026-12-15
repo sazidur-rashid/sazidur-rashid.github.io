@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering projects portfolio</title>
-<meta name="claude:search" content="A personal portfolio site showcasing hardware and systems engineering projects: a pipelined RISC-V processor, RP2350 embedded control and game builds, a robot sensor PCB, and Kubernetes microservice research. Visitors filter projects by area and read short write-ups. Each project card can carry a demo video. It has a dark theme, near-black with orange accents an animated server rack in the header, and a faint circuit-grid background with orange signals travelling along it.">
+<meta name="claude:search" content="A personal portfolio site showcasing hardware and systems engineering projects: a pipelined RISC-V processor, RP2350 embedded control and game builds, a robot sensor PCB, and Kubernetes microservice research. Visitors filter projects by area and read short write-ups. Project cards carry photo galleries and demo videos. It has a dark theme, near-black with orange accents an animated server rack in the header, and a faint circuit-grid background with orange signals travelling along it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -48,6 +48,14 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:600;margin:0 0 
 .tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .area{font-size:13px;color:var(--acc);font-weight:500}
 .card.hide{display:none}
+.gal{position:relative;background:#000}
+.gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gs::-webkit-scrollbar{display:none}
+.gs figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative}
+.gs img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#000}
+.gs figcaption{padding:10px 14px 12px;font-size:13px;line-height:1.4;color:#b9bbc0;background:#000;min-height:3.6em}
+.gn{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);border-radius:999px;padding:2px;font-size:13px;color:#ececee}
+.gn button{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#ececee;font-size:22px;line-height:1;cursor:pointer}
+.gn button:hover{background:rgba(255,255,255,.12)}
 .card video{display:block;width:100%;border-radius:10px;background:#000;margin-top:8px}
 .mail{color:#ececee;font-size:15px;margin-top:10px}
 #skills .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,56px)}
@@ -119,7 +127,7 @@ const P=[
  {a:'Digital design',t:'32-bit pipelined RISC-V processor',d:'Designed a five-stage processor in SystemVerilog with data forwarding, hazard detection, and stall and flush control. Verified its behavior with testbenches.',k:['SystemVerilog','RISC-V','Testbenches'],g:'cpu'},
  {a:'Embedded & control',t:'Fan-driven balancing arm',d:'Built an RP2350 controller that uses IMU feedback and PID control to hold a fan-driven arm at target angles from approximately 5° to 176°.',k:['RP2350','PID','IMU'],g:'arm'},
  {a:'PCB design',t:'Sensor & control PCB for an autonomous beach-cleaning robot',d:'Designed an Altium PCB that connects a Raspberry Pi to sensors and actuators, with GPIO expansion, PWM control, and interfaces for an IMU, LoRa, and encoders.',k:['Altium','Raspberry Pi','LoRa','PWM'],g:'pcb'},
- {a:'Embedded & control',t:'Digital Galton board',d:'Built a real-time RP2350 simulation that splits ball physics across both cores and displays a 17-bin histogram over VGA.',k:['RP2350','Dual-core','VGA'],g:'galton'},
+ {a:'Embedded & control',t:'Digital Galton board',d:'Built a real-time RP2350 simulation that splits ball physics across both cores and displays a 17-bin histogram over VGA.',k:['RP2350','Dual-core','VGA'],g:'galton',im:[['images/galton-10000-balls.webp','10,000 balls falling through the pegs, with the histogram settling into a bell curve'],['images/galton-100-balls.webp','An earlier run with 100 balls'],['images/galton-hardware.webp','The hardware: an RP2350 board on a breadboard with a VGA adapter board']]},
  {a:'Embedded & control',t:'RP2350 Skee-Ball arcade game',d:'Built a tabletop game with joystick-controlled aiming, a servo-driven kicker, and a TFT score display. Holding the launch button controls kick power.',k:['RP2350','Servo','TFT'],g:'skee'},
  {a:'Embedded & control',t:'Keypad-controlled DDS synthesizer with audio record and playback',d:'Built a keypad-controlled tone generator using direct digital synthesis and an SPI DAC, with ADC-based recording and playback.',k:['DDS','SPI DAC','ADC'],g:'dds'},
  {a:'Systems research',t:'SocialWeaver microservice fusion research',d:'Reproducing published microservice benchmarks on a Kubernetes cluster to study how running services in a shared process affects tail latency and CPU overhead.',k:['Kubernetes','Tail latency','Benchmarking'],g:'k8s'}
@@ -142,7 +150,13 @@ const GL={
 const areas=['All',...new Set(P.map(p=>p.a))];
 const chips=document.getElementById('chips'),grid=document.getElementById('grid');
 chips.innerHTML=areas.map((a,i)=>`<button type="button" id="f-${i}" aria-pressed="${i==0}">${a}</button>`).join('');
-grid.innerHTML=P.map(p=>`<article class="card" data-a="${p.a}">${GL[p.g]}<div class="t"><span class="area">${p.a}</span><h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.k.map(k=>`<span>${k}</span>`).join('')}</div>${V[p.g]?`<video controls preload="metadata" playsinline src="${V[p.g]}" aria-label="Demo video: ${p.t}"></video>`:''}</div></article>`).join('');
+const gal=(p,n)=>`<div class="gal"><div class="gs" id="gs-${n}" tabindex="0" aria-label="Photos: ${p.t}">${p.im.map(([src,c])=>`<figure><img src="${src}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div><div class="gn"><button type="button" data-d="-1" aria-label="Previous photo">‹</button><span id="gc-${n}">1 / ${p.im.length}</span><button type="button" data-d="1" aria-label="Next photo">›</button></div></div>`;
+grid.innerHTML=P.map((p,n)=>`<article class="card" data-a="${p.a}">${p.im?gal(p,n):GL[p.g]}<div class="t"><span class="area">${p.a}</span><h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.k.map(k=>`<span>${k}</span>`).join('')}</div>${V[p.g]?`<video controls preload="metadata" playsinline src="${V[p.g]}" aria-label="Demo video: ${p.t}"></video>`:''}</div></article>`).join('');
+grid.querySelectorAll('.gal').forEach(g=>{const s=g.querySelector('.gs'),c=g.querySelector('.gn span'),k=s.children.length;
+ const go=d=>{const i=Math.max(0,Math.min(k-1,Math.round(s.scrollLeft/s.clientWidth)+d));s.scrollTo({left:i*s.clientWidth,behavior:RM0?'auto':'smooth'})};
+ g.querySelectorAll('.gn button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.d)));
+ s.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();go(1)}if(e.key=='ArrowLeft'){e.preventDefault();go(-1)}});
+ s.addEventListener('scroll',()=>{c.textContent=`${Math.round(s.scrollLeft/s.clientWidth)+1} / ${k}`},{passive:true})});
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.textContent;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));grid.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide',a!='All'&&c.dataset.a!=a))});
 const S=[['Digital design','SystemVerilog, RISC-V ISA, pipelining and hazard handling, testbench verification'],['Embedded','RP2350 (dual-core), C, PID control, IMU sensor fusion, VGA and TFT output'],['Interfaces','SPI, PWM, ADC/DAC, GPIO expansion, LoRa, encoders'],['PCB design','Altium schematic capture and layout, Raspberry Pi integration'],['Systems','Kubernetes, microservice benchmarking, tail-latency and CPU-overhead analysis']];
 document.getElementById('rows').innerHTML=S.map(([a,b])=>`<div class="row"><b>${a}</b><span>${b}</span></div>`).join('');
