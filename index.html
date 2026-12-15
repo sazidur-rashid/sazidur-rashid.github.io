@@ -56,7 +56,7 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:600;margin:0 0 
 .gn{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);border-radius:999px;padding:2px;font-size:13px;color:#ececee}
 .gn button{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#ececee;font-size:22px;line-height:1;cursor:pointer}
 .gn button:hover{background:rgba(255,255,255,.12)}
-.card video{display:block;width:100%;border-radius:10px;background:#000;margin-top:8px}
+.card video.m{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#000}
 .mail{color:#ececee;font-size:15px;margin-top:10px}
 #skills .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,56px)}
 .rows{display:grid;gap:0}
@@ -122,7 +122,7 @@ footer .wrap{border-top:1px solid #2c2e33;padding-top:18px}
 <script>
 {
 // Demo videos: put each file in the videos/ folder and set its path here, e.g. cpu:'videos/riscv.mp4'
-const V={cpu:'',arm:'',pcb:'',galton:'',skee:'',dds:'',k8s:''};
+const V={cpu:'',arm:'videos/fan-arm.mp4',pcb:'',galton:'',skee:'',dds:'',k8s:''};
 const P=[
  {a:'Digital design',t:'32-bit pipelined RISC-V processor',d:'Designed a five-stage processor in SystemVerilog with data forwarding, hazard detection, and stall and flush control. Verified its behavior with testbenches.',k:['SystemVerilog','RISC-V','Testbenches'],g:'cpu'},
  {a:'Embedded & control',t:'Fan-driven balancing arm',d:'Built an RP2350 controller that uses IMU feedback and PID control to hold a fan-driven arm at target angles from approximately 5° to 176°.',k:['RP2350','PID','IMU'],g:'arm'},
@@ -151,7 +151,7 @@ const areas=['All',...new Set(P.map(p=>p.a))];
 const chips=document.getElementById('chips'),grid=document.getElementById('grid');
 chips.innerHTML=areas.map((a,i)=>`<button type="button" id="f-${i}" aria-pressed="${i==0}">${a}</button>`).join('');
 const gal=(p,n)=>`<div class="gal"><div class="gs" id="gs-${n}" tabindex="0" aria-label="Photos: ${p.t}">${p.im.map(([src,c])=>`<figure><img src="${src}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div><div class="gn"><button type="button" data-d="-1" aria-label="Previous photo">‹</button><span id="gc-${n}">1 / ${p.im.length}</span><button type="button" data-d="1" aria-label="Next photo">›</button></div></div>`;
-grid.innerHTML=P.map((p,n)=>`<article class="card" data-a="${p.a}">${p.im?gal(p,n):GL[p.g]}<div class="t"><span class="area">${p.a}</span><h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.k.map(k=>`<span>${k}</span>`).join('')}</div>${V[p.g]?`<video controls preload="metadata" playsinline src="${V[p.g]}" aria-label="Demo video: ${p.t}"></video>`:''}</div></article>`).join('');
+grid.innerHTML=P.map((p,n)=>`<article class="card" data-a="${p.a}">${p.im?gal(p,n):V[p.g]?`<video class="m" controls playsinline preload="metadata" src="${V[p.g]}#t=0.5" aria-label="Demo video: ${p.t}"></video>`:GL[p.g]}<div class="t"><span class="area">${p.a}</span><h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.k.map(k=>`<span>${k}</span>`).join('')}</div></div></article>`).join('');
 grid.querySelectorAll('.gal').forEach(g=>{const s=g.querySelector('.gs'),c=g.querySelector('.gn span'),k=s.children.length;
  const go=d=>{const i=Math.max(0,Math.min(k-1,Math.round(s.scrollLeft/s.clientWidth)+d));s.scrollTo({left:i*s.clientWidth,behavior:RM0?'auto':'smooth'})};
  g.querySelectorAll('.gn button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.d)));
