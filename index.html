@@ -57,6 +57,15 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:600;margin:0 0 
 .gn{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);border-radius:999px;padding:2px;font-size:13px;color:#ececee}
 .gn button{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#ececee;font-size:22px;line-height:1;cursor:pointer}
 .gn button:hover{background:rgba(255,255,255,.12)}
+.gs a{cursor:zoom-in;display:block}
+#lb{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;color:#ececee}
+#lb::backdrop{background:rgba(0,0,0,.88)}
+#lb[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 16px 20px}
+#lbi{max-width:100%;max-height:calc(100dvh - 140px);object-fit:contain;background:#fff;border-radius:6px}
+#lbi:not([src$='.png']){background:#000}
+#lbc{margin:0;max-width:70ch;text-align:center;font-size:14px;color:#b9bbc0}
+#lbx{position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #4a4d55;background:#17181b;color:#ececee;font-size:26px;line-height:1;cursor:pointer}
+#lbx:hover{background:#2a2c31}
 .card video.m{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#000}
 .mail{color:#ececee;font-size:15px;margin-top:10px}
 #skills .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,56px)}
@@ -118,6 +127,7 @@ footer .wrap{border-top:1px solid #2c2e33;padding-top:18px}
     <a class="btn p" href="mailto:sr2379@cornell.edu">Email me</a>
   </div>
 </div></section>
+<dialog id="lb" aria-label="Enlarged image"><button type="button" id="lbx" aria-label="Close">×</button><img id="lbi" alt=""><p id="lbc"></p></dialog>
 <footer class="band"><div class="wrap">© 2026 Sazidur Rashid</div></footer>
 
 <script>
@@ -127,7 +137,7 @@ const V={cpu:'',arm:'videos/fan-arm.mp4',pcb:'',galton:'',skee:'',dds:'',k8s:''}
 const P=[
  {a:'Digital design',t:'32-bit pipelined RISC-V processor',d:'Designed a five-stage processor in SystemVerilog with data forwarding, hazard detection, and stall and flush control. Verified its behavior with testbenches.',k:['SystemVerilog','RISC-V','Testbenches'],g:'cpu'},
  {a:'Embedded & control',t:'Fan-driven balancing arm',d:'Built an RP2350 controller that uses IMU feedback and PID control to hold a fan-driven arm at target angles from approximately 5° to 176°.',k:['RP2350','PID','IMU'],g:'arm'},
- {a:'PCB design',t:'Sensor & control PCB for an autonomous beach-cleaning robot',d:'Designed an Altium PCB that connects a Raspberry Pi to sensors and actuators, with GPIO expansion, PWM control, and interfaces for an IMU, LoRa, and encoders.',k:['Altium','Raspberry Pi','LoRa','PWM'],g:'pcb',im:[['images/pcb-schematic.png','Altium schematic: D-sub connectors for the motors, filtration and limit switches, a 3.3 V to 5 V level shifter, encoder pull-ups, and UART and test pins. Tap to enlarge.']]},
+ {a:'PCB design',t:'Sensor & control PCB for an autonomous beach-cleaning robot',d:'Designed an Altium PCB that connects a Raspberry Pi to sensors and actuators, with GPIO expansion, PWM control, and interfaces for an IMU, LoRa, and encoders.',k:['Altium','Raspberry Pi','LoRa','PWM'],g:'pcb',im:[['images/pcb-schematic.png','Altium schematic: D-sub connectors for the motors, filtration and limit switches, a 3.3 V to 5 V level shifter, encoder pull-ups, and UART and test pins. Click to enlarge.']]},
  {a:'Embedded & control',t:'Digital Galton board',d:'Built a real-time RP2350 simulation that splits ball physics across both cores and displays a 17-bin histogram over VGA.',k:['RP2350','Dual-core','VGA'],g:'galton',im:[['images/galton-10000-balls.webp','10,000 balls falling through the pegs, with the histogram settling into a bell curve'],['images/galton-100-balls.webp','An earlier run with 100 balls'],['images/galton-hardware.webp','The hardware: an RP2350 board on a breadboard with a VGA adapter board']]},
  {a:'Embedded & control',t:'RP2350 Skee-Ball arcade game',d:'Built a tabletop game with joystick-controlled aiming, a servo-driven kicker, and a TFT score display. Holding the launch button controls kick power.',k:['RP2350','Servo','TFT'],g:'skee'},
  {a:'Embedded & control',t:'Keypad-controlled DDS synthesizer with audio record and playback',d:'Built a keypad-controlled tone generator using direct digital synthesis and an SPI DAC, with ADC-based recording and playback.',k:['DDS','SPI DAC','ADC'],g:'dds'},
@@ -158,6 +168,10 @@ grid.querySelectorAll('.gal').forEach(g=>{const s=g.querySelector('.gs'),c=g.que
  g.querySelectorAll('.gn button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.d)));
  s.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();go(1)}if(e.key=='ArrowLeft'){e.preventDefault();go(-1)}});
  s.addEventListener('scroll',()=>{c.textContent=`${Math.round(s.scrollLeft/s.clientWidth)+1} / ${k}`},{passive:true})});
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
+grid.addEventListener('click',e=>{const a=e.target.closest('.gs a');if(!a||!lb.showModal)return;e.preventDefault();const im=a.querySelector('img');lbi.src=a.getAttribute('href');lbi.alt=im.alt;lbc.textContent=im.alt.replace(/ Click to enlarge\.$/,'');lb.showModal()});
+document.getElementById('lbx').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.textContent;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));grid.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide',a!='All'&&c.dataset.a!=a))});
 const S=[['Digital design','SystemVerilog, RISC-V ISA, pipelining and hazard handling, testbench verification'],['Embedded','RP2350 (dual-core), C, PID control, IMU sensor fusion, VGA and TFT output'],['Interfaces','SPI, PWM, ADC/DAC, GPIO expansion, LoRa, encoders'],['PCB design','Altium schematic capture and layout, Raspberry Pi integration'],['Systems','Kubernetes, microservice benchmarking, tail-latency and CPU-overhead analysis']];
 document.getElementById('rows').innerHTML=S.map(([a,b])=>`<div class="row"><b>${a}</b><span>${b}</span></div>`).join('');
