@@ -52,6 +52,7 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:600;margin:0 0 
 .gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gs::-webkit-scrollbar{display:none}
 .gs figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative}
 .gs img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#000}
+.gs img[src$='.png']{background:#fff}
 .gs figcaption{padding:10px 14px 12px;font-size:13px;line-height:1.4;color:#b9bbc0;background:#000;min-height:3.6em}
 .gn{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);border-radius:999px;padding:2px;font-size:13px;color:#ececee}
 .gn button{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#ececee;font-size:22px;line-height:1;cursor:pointer}
@@ -126,7 +127,7 @@ const V={cpu:'',arm:'videos/fan-arm.mp4',pcb:'',galton:'',skee:'',dds:'',k8s:''}
 const P=[
  {a:'Digital design',t:'32-bit pipelined RISC-V processor',d:'Designed a five-stage processor in SystemVerilog with data forwarding, hazard detection, and stall and flush control. Verified its behavior with testbenches.',k:['SystemVerilog','RISC-V','Testbenches'],g:'cpu'},
  {a:'Embedded & control',t:'Fan-driven balancing arm',d:'Built an RP2350 controller that uses IMU feedback and PID control to hold a fan-driven arm at target angles from approximately 5° to 176°.',k:['RP2350','PID','IMU'],g:'arm'},
- {a:'PCB design',t:'Sensor & control PCB for an autonomous beach-cleaning robot',d:'Designed an Altium PCB that connects a Raspberry Pi to sensors and actuators, with GPIO expansion, PWM control, and interfaces for an IMU, LoRa, and encoders.',k:['Altium','Raspberry Pi','LoRa','PWM'],g:'pcb'},
+ {a:'PCB design',t:'Sensor & control PCB for an autonomous beach-cleaning robot',d:'Designed an Altium PCB that connects a Raspberry Pi to sensors and actuators, with GPIO expansion, PWM control, and interfaces for an IMU, LoRa, and encoders.',k:['Altium','Raspberry Pi','LoRa','PWM'],g:'pcb',im:[['images/pcb-schematic.png','Altium schematic: D-sub connectors for the motors, filtration and limit switches, a 3.3 V to 5 V level shifter, encoder pull-ups, and UART and test pins. Tap to enlarge.']]},
  {a:'Embedded & control',t:'Digital Galton board',d:'Built a real-time RP2350 simulation that splits ball physics across both cores and displays a 17-bin histogram over VGA.',k:['RP2350','Dual-core','VGA'],g:'galton',im:[['images/galton-10000-balls.webp','10,000 balls falling through the pegs, with the histogram settling into a bell curve'],['images/galton-100-balls.webp','An earlier run with 100 balls'],['images/galton-hardware.webp','The hardware: an RP2350 board on a breadboard with a VGA adapter board']]},
  {a:'Embedded & control',t:'RP2350 Skee-Ball arcade game',d:'Built a tabletop game with joystick-controlled aiming, a servo-driven kicker, and a TFT score display. Holding the launch button controls kick power.',k:['RP2350','Servo','TFT'],g:'skee'},
  {a:'Embedded & control',t:'Keypad-controlled DDS synthesizer with audio record and playback',d:'Built a keypad-controlled tone generator using direct digital synthesis and an SPI DAC, with ADC-based recording and playback.',k:['DDS','SPI DAC','ADC'],g:'dds'},
@@ -150,9 +151,9 @@ const GL={
 const areas=['All',...new Set(P.map(p=>p.a))];
 const chips=document.getElementById('chips'),grid=document.getElementById('grid');
 chips.innerHTML=areas.map((a,i)=>`<button type="button" id="f-${i}" aria-pressed="${i==0}">${a}</button>`).join('');
-const gal=(p,n)=>`<div class="gal"><div class="gs" id="gs-${n}" tabindex="0" aria-label="Photos: ${p.t}">${p.im.map(([src,c])=>`<figure><img src="${src}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div><div class="gn"><button type="button" data-d="-1" aria-label="Previous photo">‹</button><span id="gc-${n}">1 / ${p.im.length}</span><button type="button" data-d="1" aria-label="Next photo">›</button></div></div>`;
+const gal=(p,n)=>`<div class="gal"><div class="gs" id="gs-${n}" tabindex="0" aria-label="Photos: ${p.t}">${p.im.map(([src,c])=>`<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${c}" loading="lazy"></a><figcaption>${c}</figcaption></figure>`).join('')}</div>${p.im.length>1?`<div class="gn"><button type="button" data-d="-1" aria-label="Previous photo">‹</button><span id="gc-${n}">1 / ${p.im.length}</span><button type="button" data-d="1" aria-label="Next photo">›</button></div>`:''}</div>`;
 grid.innerHTML=P.map((p,n)=>`<article class="card" data-a="${p.a}">${p.im?gal(p,n):V[p.g]?`<video class="m" controls playsinline preload="metadata" src="${V[p.g]}#t=0.5" aria-label="Demo video: ${p.t}"></video>`:GL[p.g]}<div class="t"><span class="area">${p.a}</span><h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.k.map(k=>`<span>${k}</span>`).join('')}</div></div></article>`).join('');
-grid.querySelectorAll('.gal').forEach(g=>{const s=g.querySelector('.gs'),c=g.querySelector('.gn span'),k=s.children.length;
+grid.querySelectorAll('.gal').forEach(g=>{const s=g.querySelector('.gs'),c=g.querySelector('.gn span'),k=s.children.length;if(!c)return;
  const go=d=>{const i=Math.max(0,Math.min(k-1,Math.round(s.scrollLeft/s.clientWidth)+d));s.scrollTo({left:i*s.clientWidth,behavior:RM0?'auto':'smooth'})};
  g.querySelectorAll('.gn button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.d)));
  s.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();go(1)}if(e.key=='ArrowLeft'){e.preventDefault();go(-1)}});
