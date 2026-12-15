@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering projects portfolio</title>
+<meta name="claude:search" content="A personal portfolio site showcasing hardware and systems engineering projects: a pipelined RISC-V processor, RP2350 embedded control and game builds, a robot sensor PCB, and Kubernetes microservice research. Visitors filter projects by area and read short write-ups. Each project card can carry a demo video. It has a dark theme, near-black with orange accents and an animated server rack in the header.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:dark;--bg:#0e0f11;--card:#17181b;--ink:#ececee;--mute:#9a9da4;--line:#2a2c31;--acc:#ff4f00;--blk:#08090a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:14px}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav b{font-weight:600;font-size:17px}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{text-decoration:none;color:var(--mute)}nav ul a:hover{color:var(--ink)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600;margin:0 0 18px;letter-spacing:-.02em}
+header .lead{font-size:clamp(21px,2.4vw,26px);line-height:1.3;color:var(--ink);margin:-6px 0 16px}
+header p{font-size:17px;color:var(--mute);max-width:52ch;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:500;border:1px solid var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#rack{width:100%;height:auto;display:block;max-height:72vh}
+.led{animation:blink var(--d) steps(1) infinite var(--dl)}
+@keyframes blink{50%{opacity:.12}}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:600;margin:0 0 8px;letter-spacing:-.015em}
+.sub{color:var(--mute);margin:0 0 24px;max-width:60ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chips button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card svg{display:block;width:100%;height:auto;background:var(--blk)}
+.card .t{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{margin:0;font-size:19px;line-height:1.2;font-weight:600}
+.card p{margin:0;color:var(--mute);font-size:15.5px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.area{font-size:13px;color:var(--acc);font-weight:500}
+.card.hide{display:none}
+.card video{display:block;width:100%;border-radius:10px;background:#000;margin-top:8px}
+.mail{color:#ececee;font-size:15px;margin-top:10px}
+#skills .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,56px)}
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.row b{font-weight:600}.row span{color:var(--mute)}
+#contact{background:var(--blk);color:#ececee;border-top:1px solid var(--line)}
+#contact .wrap{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+#contact h2{color:#fff;max-width:18ch}
+#contact p{color:#9a9da4;margin:0}
+#contact .btn{border-color:#ececee}
+footer{background:var(--blk);color:#9a9da4;font-size:14px;padding-top:0}
+footer .wrap{border-top:1px solid #2c2e33;padding-top:18px}
+@media(max-width:860px){header .wrap,#skills .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr);gap:2px}nav ul{gap:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.led{animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="band"><div class="wrap"><b>Sazidur Rashid</b><ul><li><a href="#projects">Projects</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul></div></nav>
+
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Hey, I'm Sazi..</h1>
+    <p class="lead">I build hardware and the systems around it.</p>
+    <p>I'm an electrical and computer engineer working across digital design, embedded systems, PCB design and distributed systems research. Here are seven things I've designed, built and tested.</p>
+    <div class="btns"><a class="btn p" href="#projects">See the projects</a><a class="btn" href="#contact">Get in touch</a></div>
+  </div>
+  <svg id="rack" viewBox="0 0 560 470" role="img" aria-label="Animated server rack with blinking drive and network lights and a live load graph">
+    <defs>
+      <linearGradient id="cab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24262b"/><stop offset="1" stop-color="#111215"/></linearGradient>
+      <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2d33"/><stop offset="1" stop-color="#1c1e22"/></linearGradient>
+    </defs>
+    <ellipse cx="280" cy="458" rx="230" ry="10" fill="#000" opacity=".55"/>
+    <rect x="90" y="8" width="380" height="444" rx="14" fill="url(#cab)" stroke="#2e3035"/>
+    <rect x="90" y="8" width="380" height="3" rx="1.5" fill="#3d4047"/>
+    <rect x="108" y="28" width="344" height="404" rx="4" fill="#08090a"/>
+    <g id="units"></g>
+  </svg>
+</div>
+</header>
+
+<section id="projects" class="band"><div class="wrap">
+  <h2>Projects</h2>
+  <p class="sub">From RTL to firmware to cluster benchmarks. Filter by area.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filter projects"></div>
+  <div id="grid"></div>
+</div></section>
+
+<section id="skills" class="band"><div class="wrap">
+  <div><h2>Toolkit</h2><p class="sub">What these projects put to work.</p></div>
+  <div class="rows" id="rows"></div>
+</div></section>
+
+<section id="contact" class="band"><div class="wrap">
+  <div><h2>Want to talk about any of these?</h2><p>Open to internships, research and full-time roles.</p><p class="mail">sr2379@cornell.edu</p></div>
+  <div class="btns">
+    <a class="btn p" href="mailto:sr2379@cornell.edu">Email me</a>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap">© 2026 Sazidur Rashid</div></footer>
+
+<script>
+{
+// Demo videos: put each file in the videos/ folder and set its path here, e.g. cpu:'videos/riscv.mp4'
+const V={cpu:'',arm:'',pcb:'',galton:'',skee:'',dds:'',k8s:''};
+const P=[
+ {a:'Digital design',t:'32-bit pipelined RISC-V processor',d:'Designed a five-stage processor in SystemVerilog with data forwarding, hazard detection, and stall and flush control. Verified its behavior with testbenches.',k:['SystemVerilog','RISC-V','Testbenches'],g:'cpu'},
+ {a:'Embedded & control',t:'Fan-driven balancing arm',d:'Built an RP2350 controller that uses IMU feedback and PID control to hold a fan-driven arm at target angles from approximately 5° to 176°.',k:['RP2350','PID','IMU'],g:'arm'},
+ {a:'PCB design',t:'Sensor & control PCB for an autonomous beach-cleaning robot',d:'Designed an Altium PCB that connects a Raspberry Pi to sensors and actuators, with GPIO expansion, PWM control, and interfaces for an IMU, LoRa, and encoders.',k:['Altium','Raspberry Pi','LoRa','PWM'],g:'pcb'},
+ {a:'Embedded & control',t:'Digital Galton board',d:'Built a real-time RP2350 simulation that splits ball physics across both cores and displays a 17-bin histogram over VGA.',k:['RP2350','Dual-core','VGA'],g:'galton'},
+ {a:'Embedded & control',t:'RP2350 Skee-Ball arcade game',d:'Built a tabletop game with joystick-controlled aiming, a servo-driven kicker, and a TFT score display. Holding the launch button controls kick power.',k:['RP2350','Servo','TFT'],g:'skee'},
+ {a:'Embedded & control',t:'Keypad-controlled DDS synthesizer with audio record and playback',d:'Built a keypad-controlled tone generator using direct digital synthesis and an SPI DAC, with ADC-based recording and playback.',k:['DDS','SPI DAC','ADC'],g:'dds'},
+ {a:'Systems research',t:'SocialWeaver microservice fusion research',d:'Reproducing published microservice benchmarks on a Kubernetes cluster to study how running services in a shared process affects tail latency and CPU overhead.',k:['Kubernetes','Tail latency','Benchmarking'],g:'k8s'}
+];
+const O='#ff4f00',W='#ececee',G='#5b5e66';
+const svg=b=>`<svg viewBox="0 0 400 170" aria-hidden="true">${b}</svg>`;
+const T=(x,y,s,c=W)=>`<text x="${x}" y="${y}" fill="${c}" font-size="13" font-family="Geist,sans-serif" text-anchor="middle">${s}</text>`;
+const pegs=()=>{let s='';for(let r=0;r<6;r++)for(let i=0;i<=r;i++)s+=`<circle cx="${200+(i-r/2)*26}" cy="${22+r*14}" r="3" fill="${G}"/>`;return s};
+const hist=()=>{let s='';for(let i=0;i<17;i++){const h=8+70*Math.exp(-(((i-8)/3.4)**2));s+=`<rect x="${70+i*15.5}" y="${160-h}" width="12" height="${h}" fill="${i==8?O:W}" opacity="${i==8?1:.8}"/>`}return s};
+const wave=()=>{let d='M20 85';for(let x=20;x<=380;x+=4)d+=` L${x} ${85-40*Math.sin((x-20)/22)*Math.exp(-(((x-200)/220)**2))}`;return d};
+const GL={
+ cpu:svg(['IF','ID','EX','MEM','WB'].map((s,i)=>`<rect x="${22+i*74}" y="55" width="60" height="60" rx="6" fill="#26282d" stroke="${i==2?O:G}"/>${T(52+i*74,90,s)}${i<4?`<path d="M${82+i*74} 85 h14" stroke="${G}" stroke-width="2"/>`:''}`).join('')+`<path d="M330 120 v22 H200 v-26" stroke="${O}" stroke-width="2" fill="none"/>`),
+ arm:svg(`<rect x="60" y="150" width="280" height="8" rx="3" fill="${G}"/><rect x="192" y="70" width="16" height="82" fill="#3a3d44"/><circle cx="200" cy="70" r="9" fill="${W}"/><g transform="rotate(-24 200 70)"><rect x="200" y="65" width="120" height="10" rx="4" fill="${W}"/><rect x="302" y="48" width="18" height="44" rx="4" fill="${O}"/></g><path d="M260 70 A60 60 0 0 0 255 46" stroke="${O}" fill="none" stroke-dasharray="3 4"/>${T(110,60,'θ target',G)}`),
+ pcb:svg(`<rect x="30" y="18" width="340" height="134" rx="10" fill="#0e3b2a"/><rect x="150" y="50" width="70" height="70" rx="4" fill="#111"/>${[0,1,2,3,4,5].map(i=>`<path d="M150 ${58+i*11} H${70-i*4} V${30+i*16}" stroke="#c9a54a" stroke-width="2" fill="none"/>`).join('')}${[0,1,2,3].map(i=>`<path d="M220 ${62+i*14} H${300+i*10}" stroke="${i==1?O:'#c9a54a'}" stroke-width="2"/><rect x="${300+i*10}" y="${56+i*14}" width="14" height="12" fill="#ddd"/>`).join('')}${T(185,90,'Pi',W)}`),
+ galton:svg(pegs()+hist()),
+ skee:svg(`<path d="M30 150 L250 150 Q310 150 330 90" stroke="${G}" stroke-width="10" fill="none" stroke-linecap="round"/>${[0,1,2].map(i=>`<circle cx="345" cy="${60-i*0}" r="${30-i*9}" fill="none" stroke="${i==2?O:W}" stroke-width="3"/>`).join('')}<circle cx="120" cy="138" r="10" fill="${O}"/><path d="M60 138 h40" stroke="${W}" stroke-width="3" stroke-dasharray="4 5"/>`),
+ dds:svg(`<path d="${wave()}" stroke="${O}" stroke-width="3" fill="none"/><path d="M20 85 H380" stroke="${G}"/>${[0,1,2,3].map(i=>`<rect x="${24+i*14}" y="128" width="10" height="10" rx="2" fill="${W}" opacity=".8"/>`).join('')}`),
+ k8s:svg([[80,50],[200,30],[320,50],[120,125],[280,125],[200,95]].map(([x,y],i)=>`<path d="M200 95 L${x} ${y}" stroke="${G}" stroke-width="2"/>`).join('')+[[80,50],[200,30],[320,50],[120,125],[280,125],[200,95]].map(([x,y],i)=>`<rect x="${x-24}" y="${y-14}" width="48" height="28" rx="6" fill="${i==5?O:'#26282d'}" stroke="${i==5?O:G}"/>`).join('')+T(200,100,'fused'))
+};
+const areas=['All',...new Set(P.map(p=>p.a))];
+const chips=document.getElementById('chips'),grid=document.getElementById('grid');
+chips.innerHTML=areas.map((a,i)=>`<button type="button" id="f-${i}" aria-pressed="${i==0}">${a}</button>`).join('');
+grid.innerHTML=P.map(p=>`<article class="card" data-a="${p.a}">${GL[p.g]}<div class="t"><span class="area">${p.a}</span><h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.k.map(k=>`<span>${k}</span>`).join('')}</div>${V[p.g]?`<video controls preload="metadata" playsinline src="${V[p.g]}" aria-label="Demo video: ${p.t}"></video>`:''}</div></article>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.textContent;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));grid.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide',a!='All'&&c.dataset.a!=a))});
+const S=[['Digital design','SystemVerilog, RISC-V ISA, pipelining and hazard handling, testbench verification'],['Embedded','RP2350 (dual-core), C, PID control, IMU sensor fusion, VGA and TFT output'],['Interfaces','SPI, PWM, ADC/DAC, GPIO expansion, LoRa, encoders'],['PCB design','Altium schematic capture and layout, Raspberry Pi integration'],['Systems','Kubernetes, microservice benchmarking, tail-latency and CPU-overhead analysis']];
+document.getElementById('rows').innerHTML=S.map(([a,b])=>`<div class="row"><b>${a}</b><span>${b}</span></div>`).join('');
+const U=document.getElementById('units'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const r=(a,b)=>a+Math.random()*(b-a);
+const led=(x,y,c,on=true)=>`<circle class="${on?'led':''}" cx="${x}" cy="${y}" r="2.6" fill="${c}" style="--d:${r(.4,2.6).toFixed(2)}s;--dl:-${r(0,3).toFixed(2)}s"/>`;
+const kinds=['net','srv','srv','mon','srv','srv'];
+let h='';
+kinds.forEach((k,i)=>{
+ const y=40+i*64;
+ h+=`<circle cx="117" cy="${y+12}" r="2.5" fill="#3a3d44"/><circle cx="117" cy="${y+44}" r="2.5" fill="#3a3d44"/><circle cx="443" cy="${y+12}" r="2.5" fill="#3a3d44"/><circle cx="443" cy="${y+44}" r="2.5" fill="#3a3d44"/>`;
+ h+=`<rect x="126" y="${y}" width="308" height="56" rx="4" fill="url(#face)" stroke="#34373d"/><rect x="128" y="${y+1}" width="304" height="1.5" fill="#43464e"/>`;
+ if(k=='srv'){
+  for(let v=0;v<7;v++)h+=`<rect x="${138+v*7}" y="${y+12}" width="3" height="32" rx="1.5" fill="#0d0e10"/>`;
+  for(let d=0;d<4;d++){const x=196+d*46;h+=`<rect x="${x}" y="${y+9}" width="40" height="38" rx="3" fill="#15161a" stroke="#30333a"/><rect x="${x+5}" y="${y+16}" width="30" height="3" rx="1.5" fill="#2a2c32"/><rect x="${x+5}" y="${y+23}" width="30" height="3" rx="1.5" fill="#2a2c32"/>`+led(x+32,y+39,'#ff4f00')}
+  h+=led(398,y+20,'#ececee',false)+led(410,y+20,'#ff4f00')+`<circle cx="404" cy="${y+38}" r="6" fill="#15161a" stroke="#4a4d55"/>`;
+ }else if(k=='net'){
+  for(let q=0;q<12;q++){const x=140+q*22;h+=`<rect x="${x}" y="${y+22}" width="16" height="14" rx="2" fill="#050506" stroke="#3a3d44"/>`+led(x+4,y+15,q%3?'#ececee':'#ff4f00')+led(x+12,y+15,'#ff4f00')}
+  h+=led(418,y+28,'#ececee',false);
+ }else{
+  h+=`<rect x="138" y="${y+8}" width="284" height="40" rx="3" fill="#050506" stroke="#30333a"/><path d="M142 ${y+28}H418" stroke="#1d1f24"/><path id="spark" fill="none" stroke="#ff4f00" stroke-width="2" stroke-linejoin="round"/><path id="area" fill="#ff4f00" opacity=".14"/>`;
+ }
+});
+U.innerHTML=h;
+const sp=document.getElementById('spark'),ar=document.getElementById('area'),SY=40+3*64,N=70;
+let pts=Array.from({length:N},()=>.5),v=.5;
+const step=()=>{v=Math.min(.95,Math.max(.08,v+r(-.12,.12)+(.5-v)*.05+(Math.random()<.04?r(.2,.35):0)));pts.push(v);pts.shift();
+ const d=pts.map((p,i)=>`${i?'L':'M'}${(142+i*276/(N-1)).toFixed(1)} ${(SY+44-p*32).toFixed(1)}`).join('');
+ sp.setAttribute('d',d);ar.setAttribute('d',d+`L418 ${SY+46}L142 ${SY+46}Z`)};
+for(let i=0;i<N;i++)step();
+if(!RM)setInterval(step,140);
+}
+</script>
+</body>
+</html>
